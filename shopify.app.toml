@@ -1,8 +1,8 @@
 # This file stores configurations for your Shopify app.
 # Link it to your own app with: npx @shopify/cli@latest app config link
 # (requires a free Shopify Partner account — see README.md)
-# NOTE: no client_id yet — the Partner app is created separately; link it
-# here once it exists.
+# client_id linked 2026-12-13: Partner app "License Key Delivery" (app ID 459550949377) in org Digitrix.
+client_id = "f66db70c606280319ce00d54a5b84247"
 
 name = "License Key Delivery"
 embedded = true
