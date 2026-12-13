@@ -1,0 +1,32 @@
+api_version = "2026-04"
+
+[[extensions]]
+name = "License Key Delivery"
+handle = "license-key-delivery"
+type = "ui_extension"
+description = "Shows the buyer their delivered license key(s) on the thank-you page and the order status page, with copy-to-clipboard."
+
+  # Thank-you page (checkout surface). Works on every plan except Starter.
+  [[extensions.targeting]]
+  target = "purchase.thank-you.block.render"
+  module = "./src/thank-you.tsx"
+
+  # Order status page (customer accounts surface). Same plan availability.
+  [[extensions.targeting]]
+  target = "customer-account.order-status.block.render"
+  module = "./src/order-status.tsx"
+
+  [extensions.capabilities]
+  # The extension fetches the assigned keys from the app backend with a
+  # session token. NOTE: network access must also be requested/approved
+  # for the app in the Partner Dashboard before this can be published.
+  network_access = true
+
+  # The app backend origin the extension calls. Set this in the checkout
+  # editor to the app's production URL (e.g. https://your-app.vercel.app)
+  # once hosting exists; until then the block renders nothing.
+  [[extensions.settings.fields]]
+  key = "app_backend_url"
+  type = "single_line_text_field"
+  name = "App backend URL"
+  description = "Production URL of the License Key Delivery app (no trailing slash). Keys are fetched from <URL>/api/license-keys."

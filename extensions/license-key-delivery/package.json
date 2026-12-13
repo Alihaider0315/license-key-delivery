@@ -1,0 +1,11 @@
+{
+  "name": "license-key-delivery-extension",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "@preact/signals": "^2.0.0",
+    "@shopify/ui-extensions": "2026.4.4",
+    "preact": "^10.26.0"
+  }
+}

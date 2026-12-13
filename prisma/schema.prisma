@@ -1,0 +1,109 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+// A pool of license keys for ONE product variant. The merchant creates a
+// pool per variant they sell keys for (game codes, software license keys,
+// eSIM codes, gift vouchers, ...). productId / variantId are the numeric
+// Shopify IDs as strings, so they match the orders/paid webhook payload.
+model KeyPool {
+  id           String       @id @default(cuid())
+  shop         String
+  productId    String
+  variantId    String
+  productTitle String       @default("")
+  variantTitle String       @default("")
+  // Warn the merchant when available keys drop below this number.
+  // Per-pool, because a pool selling 500 keys a day needs a warning at
+  // 50, while a slow pool is fine with the default of 5.
+  lowThreshold Int           @default(5)
+  keys         LicenseKey[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@unique([shop, variantId])
+  @@index([shop])
+}
+
+// One license key in a pool. Keys start "available"; the orders/paid
+// webhook flips them to "assigned" (quantity-aware, idempotent per
+// order + line item) and stamps the order they were delivered to.
+model LicenseKey {
+  id         String    @id @default(cuid())
+  poolId     String
+  pool       KeyPool   @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  keyValue   String
+  // available | assigned
+  status     String    @default("available")
+  orderId    String?
+  orderName  String?
+  lineItemId String?
+  // Buyer identity stamped at assignment time, used ONLY to authorize the
+  // customer-facing delivery endpoint: the buyer proves the order is
+  // theirs with the session-token customer id and/or the order's random
+  // confirmation number, so nobody can enumerate order ids and harvest
+  // other customers' keys. Null on assignments made before this existed.
+  customerId         String?
+  confirmationNumber String?
+  assignedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([poolId, status])
+  @@index([orderId, lineItemId])
+}
+
+// Recorded when a paid order needed more keys than the pool had left:
+// the available keys were still delivered, and this row flags the gap so
+// the merchant can top the pool up and deliver the rest manually.
+model KeyShortfall {
+  id           String   @id @default(cuid())
+  shop         String
+  orderId      String
+  orderName    String   @default("")
+  lineItemId   String
+  productId    String   @default("")
+  variantId    String   @default("")
+  productTitle String   @default("")
+  requested    Int
+  delivered    Int
+  // Same buyer-identity stamps as LicenseKey (see there) so the
+  // customer-facing endpoint can authorize showing the shortfall notice.
+  customerId         String?
+  confirmationNumber String?
+  createdAt    DateTime @default(now())
+
+  @@unique([orderId, lineItemId])
+  @@index([shop, createdAt])
+}

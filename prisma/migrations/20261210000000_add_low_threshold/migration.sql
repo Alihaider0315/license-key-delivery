@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "KeyPool" ADD COLUMN "lowThreshold" INTEGER NOT NULL DEFAULT 5;

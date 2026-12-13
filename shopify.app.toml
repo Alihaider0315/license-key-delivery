@@ -1,0 +1,55 @@
+# This file stores configurations for your Shopify app.
+# Link it to your own app with: npx @shopify/cli@latest app config link
+# (requires a free Shopify Partner account — see README.md)
+# NOTE: no client_id yet — the Partner app is created separately; link it
+# here once it exists.
+
+name = "License Key Delivery"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = true
+
+[access_scopes]
+# read_products: list products/variants so the merchant can attach a key
+#   pool to a variant.
+# read_orders: order context for the Assignments page and the orders/paid
+#   delivery flow.
+scopes = "read_products,read_orders"
+
+[webhooks]
+api_version = "2026-04"
+
+  # Handled by: app/routes/webhooks.app.uninstalled.tsx
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = ["app/uninstalled"]
+
+  # Handled by: app/routes/webhooks.app.scopes_update.tsx
+  [[webhooks.subscriptions]]
+  topics = ["app/scopes_update"]
+  uri = "/webhooks/app/scopes_update"
+
+  # Handled by: app/routes/webhooks.orders.paid.tsx
+  # Fires when an order's payment is captured — the app assigns license
+  # keys from the matching variant pools and records the delivery.
+  [[webhooks.subscriptions]]
+  topics = ["orders/paid"]
+  uri = "/webhooks/orders/paid"
+
+  # Mandatory compliance topics for public (App Store) apps only.
+  # See: https://shopify.dev/docs/apps/build/privacy-law-compliance
+  # Handled by: app/routes/webhooks.customers.data_request.tsx
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/customers/data_request"
+  compliance_topics = ["customers/data_request"]
+
+  # Handled by: app/routes/webhooks.customers.redact.tsx
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/customers/redact"
+  compliance_topics = ["customers/redact"]
+
+  # Handled by: app/routes/webhooks.shop.redact.tsx
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/shop/redact"
+  compliance_topics = ["shop/redact"]
